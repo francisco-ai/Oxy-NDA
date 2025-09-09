@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Oxy Astro — Gerador de NDA por NIF</title>
+
+  <!-- Estilos (forneço em seguida) -->
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Bibliotecas necessárias no browser (o app.js irá usá-las) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/pizzip@3.1.6/dist/pizzip.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+
+  <!-- Preferir-nos servir via HTTP (não file://) -->
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="color-scheme" content="light" />
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="container center">
+      <h1 class="title">Oxy Astro</h1>
+      <p class="subtitle">Gerador de NDA com base em NIF — ficheiros internos</p>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="container" id="app" data-excel="Dados Empresas NDA.xls" data-docx="NDA_Oxy.docx">
+    <section class="grid">
+      <!-- Card: Inputs -->
+      <div class="card" role="region" aria-labelledby="inputs-title">
+        <h2 id="inputs-title" class="card-title">Dados de Entrada</h2>
+
+        <form id="ndagen-form" class="stack" novalidate>
+          <!-- NIF -->
+          <label for="nifInput" class="label">NIF da empresa</label>
+          <input
+            id="nifInput"
+            name="nif"
+            class="pill-input"
+            placeholder="Ex.: 505118041"
+            inputmode="numeric"
+            autocomplete="off"
+            aria-describedby="status"
+            required
+          />
+
+          <!-- Owner -->
+          <label for="ownerInput" class="label">Owner</label>
+          <input
+            id="ownerInput"
+            name="owner"
+            class="pill-input"
+            placeholder="Nome do Owner"
+            autocomplete="name"
+            required
+          />
+
+          <!-- Owner e-mail -->
+          <label for="ownerEmailInput" class="label">Owner e-mail</label>
+          <input
+            id="ownerEmailInput"
+            name="ownerEmail"
+            class="pill-input"
+            placeholder="owner@empresa.pt"
+            type="email"
+            inputmode="email"
+            autocomplete="email"
+            required
+          />
+
+          <button id="generateBtn" type="button" class="btn">Gerar Documento</button>
+
+          <!-- Área de estado / mensagens -->
+          <div id="status" class="status" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+
+      <!-- Card: Preview do registo -->
+      <div class="card" id="results" role="region" aria-labelledby="preview-title" hidden>
+        <h2 id="preview-title" class="card-title">Registo encontrado</h2>
+        <!-- grelha preenchida pelo JS -->
+        <div id="recordPreview" class="preview-grid" aria-describedby="preview-help"></div>
+        <p id="preview-help" class="sr-only">Mostra um resumo dos campos usados para preencher o NDA.</p>
+      </div>
+    </section>
+
+    <!-- Diálogo: Múltiplos matches para o NIF -->
+    <dialog id="matchDialog" class="dialog" aria-labelledby="match-title" aria-modal="true">
+      <form method="dialog" class="dialog-inner">
+        <h3 id="match-title" class="dialog-title">Foram encontrados vários registos</h3>
+        <p class="muted">Selecione qual empresa deseja usar para este NIF:</p>
+        <div id="matchList" class="match-list" role="listbox" aria-label="Empresas encontradas"></div>
+        <div class="dialog-actions">
+          <button id="cancelMatch" class="btn-outline" value="">Cancelar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Templates (JS clona estes nós) -->
+    <template id="tpl-preview-row">
+      <div class="row">
+        <span class="k"></span>
+        <span class="v"></span>
+      </div>
+    </template>
+
+    <template id="tpl-match-item">
+      <button class="match-item" role="option"></button>
+    </template>
+
+    <!-- Ajuda caso JS esteja desativado -->
+    <noscript>
+      <div class="card" style="margin-top:16px;">
+        É necessário ativar JavaScript para gerar o documento.
+      </div>
+    </noscript>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    Oxy Capital — uso interno
+  </footer>
+
+  <!-- Lógica da aplicação (forneço a seguir) -->
+  <script defer src="app.js"></script>
+</body>
+</html>
